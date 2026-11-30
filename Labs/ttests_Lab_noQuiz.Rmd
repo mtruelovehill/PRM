@@ -1,0 +1,657 @@
+---
+title: "t-tests"
+output:
+  learnr::tutorial:
+    progressive: true
+    allow_skip: true
+    css: https://mtruelovehill.github.io/PRM/Labs/css/style.css
+runtime: shiny_prerendered
+---
+
+
+```{r setup, include=FALSE}
+library(learnr)
+
+pacman::p_load('tidyverse', 'kableExtra')
+
+baseColor <- '#4CA384'
+accent1 <- '#9AD079'
+accent2 <- '#C4C6C7'
+accent3 <- '#19424C'
+```
+
+## Intro to Today's Lab
+
+During today's lab, you'll apply the concepts discussed during this week's lecture. Each lab consists of a range of tasks, with corresponding questions you can answer. Please note that the questions are not required and not marked, although they do provide a helpful source of formative feedback that will help you gauge your understanding. 
+
+In this week's lab, you'll be working with data simulated based on [this paper](https://onlinelibrary.wiley.com/doi/10.1111/infa.12238). In this study, researchers tested the effect of infant transport modality on their total number of vocalisations during transport. Specifically, they compared infant vocalisations when infants were being pushed in buggies or being carried in backpacks. 
+
+### Learning Objectives
+At the end of this lab, you will be able to:
+
+1. Identify hypotheses which may be tested using $t$-tests
+2. Perform a power analysis for both independent- and paired-samples $t$-tests
+3. Check assumptions for both independent- and paired-samples $t$-tests
+4. Use jamovi to perform both independent- and paired-samples $t$-tests
+5. Interpret results from both independent- and paired-samples $t$-tests
+
+If you complete the bonus material, you'll also be able to:
+
+1. Present your results as you would in an APA-style report
+2. Interpret $t$-test results from an empirical journal article.
+
+## Study Overview 
+Researchers want to investigate whether going on walks with babies impacts their vocalisation patterns. They have two objectives:
+
+1. Test whether there is a difference between parent-initiated and infant-initiated speech in parents who walk with their babies.
+
+2. Investigate whether time spent vocalising differs depending on whether the parent is carrying their infant in a backpack or pushing them in a buggy.
+
+The researchers recruited 36 participants and split them into a backpack group and a buggy group. They then sent participants on a 15-minute walk with their infant and recorded the amount of time infants spent vocalising over the course of the walk. They also recorded the time the infant spent vocalising when the parent initiated the speech, and the time the infant spent vocalising when the infant initiated the speech.
+
+
+**You can download the dataset for this study [here.](https://mtruelovehill.github.io/PRM/Labs/ttestLabData.csv)** This dataset contains the following variables:
+
+```{r, echo = F}
+dat <- read.csv('https://mtruelovehill.github.io/PRM/Labs/ttestLabData.csv')
+datInfo <- data.frame(VariableName=colnames(dat),
+                      Description=c('Levels: 0 = Male, 1 = Female', 'Infant age in weeks',
+                                    'Transport Modality; Levels: 0 = Buggy; 1 = Backpack',
+                                    'Time infant spent vocalising (in seconds)',
+                                    'Time of infant-initiated conversation',
+                                    'Time of parent-initiated conversation'))
+ 
+datInfo %>%
+  kbl(col.names=c('Variable Name', 'Description')) %>%
+  kable_styling(full_width = F) %>%
+  row_spec(0, bold = T, color=baseColor, font_size = 18, align='l') %>%
+  column_spec(1, bold = T, width = '4.5cm')
+```
+
+<br>
+
+### Your Tasks
+
+For both objectives:
+
+<div class="nobullet">
++ [ ] $\ $ Identify the independent and dependent variables
+
++ [ ] $\ $ State both the null and alternative hypothesis
+
++ [ ] $\ $ Specify the hypotheses using statistical notation
+</div>
+
+```{r testQuiz, echo = F, eval = F}
+
+quiz(caption = 'Check Your Understanding',
+     question('Which statistical test should be used to evaluate Objective 1?',
+              answer('one-sample t-test'),
+              answer('independent-samples t-test'),
+              answer('paired-samples t-test', correct = T),
+              message = 'As the two groups of observations are not independent from each other (i.e. they come from the same family), a paired-samples t-test is needed.'),
+     question('Which statistical test should be used to evaluate Objective 2?',
+              answer('one-sample t-test'),
+              answer('independent-samples t-test', correct = T),
+              answer('paired-samples t-test'),
+              message = 'The two groups being compared (buggy users vs backpack users) are independent from each other, so an independent-samples t-test should be used.'))
+```
+
+
+
+<div class="container">
+<details><summary><span style = "font-weight: bold; font-size: 16pt"> Click here for a hint </span></summary>
+
+If you need guidance on how to specify your hypothesis using statistical notation, [see the lecture slides](https://mtruelovehill.github.io/PRM/Lectures/ttests_lecture.html)
+
+</details>
+</div>
+</br>
+
+<div class="container">
+<details><summary><span style = "font-weight: bold; font-size: 16pt"> Click here for the solution </span></summary>
+
+<br>
+
+<span style = "font-weight: bold; font-size: 14pt"> Objective 1 </span>
+
+
+<b> Variables: </b>
+
+Independent Variable: Conversation Initiator
+
+Dependent Variable: Amount of Infant Vocalisation (in seconds)
+
+<br>
+
+<b>Hypotheses:</b>
+
+Null Hypothesis: There is no difference in infant vocalisation time whether the conversation is initiated by the infant or by the parent.
+
+Alternative Hypothesis: Infant vocalisation time changes depending on whether the parent or the infant initiates the conversation. 
+
+<br>
+
+<b>Hypotheses in Statistical Notation:</b>
+
+$H_0: \mu_{infantInitiated - parentInitiated} = 0$
+
+$H_1: \mu_{infantInitiated - parentInitiated} \neq 0$
+
+<br>
+
+<span style = "font-weight: bold; font-size: 14pt"> Objective 2 </span>
+
+<b> Variables: </b>
+
+Independent Variable: Transportation Modality
+
+Dependent Variable: Amount of Infant Vocalisation (in seconds)
+
+<br>
+
+<b>Hypotheses:</b>
+
+Null Hypothesis: There is no difference in infant vocalisation time between buggy users and backpack users.
+
+Alternative Hypothesis: There is a difference in infant vocalisation time between buggy users and backpack users.
+
+<br>
+
+<b>Hypotheses in Statistical Notation:</b>
+
+$H_0: Vocalisation_{buggy} = Vocalisation_{backpack}$
+
+$H_1: Vocalisation_{buggy} \neq Vocalisation_{backpack}$
+
+
+
+</details>
+</div>
+</br>
+
+## Power Analyses
+
+After deciding on your hypotheses but before gathering data, you should run a power analysis to determine the sample necessary to capture your effect of interest.
+
+Recall the effect size measure for $t$-tests, $d$:
+
+```{r, echo = F}
+
+powerThres <- data.frame(Strength = c('Weak', 'Moderate', 'Strong'),
+                         d = c('= 0.2', '~ 0.5', '≥ 0.8'))
+
+powerThres %>%
+  kbl(col.names=c('Strength', 'Absolute Magnitude of d'), align = c('l', 'c')) %>%
+  kable_styling(full_width = F) %>%
+  row_spec(0, bold = T, color=baseColor, font_size = 18) %>%
+  column_spec(1, bold = T, width = '4.5cm')
+
+```
+
+
+
+### Your Task
+
+<div class="nobullet">
++ [ ] $\ $ Run a power analysis to determine the sample size necessary to detect an effect size of $d$ = .35 for an independent-samples $t$-test. Assume $\alpha$ = .05, power = .8, and that you will have an equal number of participants in each group.
+
++ [ ] $\ $ Next, conduct a power analysis to determine the sample size necessary to detect an effect size of $d$ = .35 for a paired-samples $t$-test. As before, assume $\alpha$ = .05, power = .8.
+
+</div>
+
+```{r powerQuiz, echo = F, eval = F}
+
+quiz(caption = 'Check Your Results',
+     question_numeric('How many total participants did you need for the independent-samples t-test?',
+                      answer(130, correct = T),
+                      message = 'You need 130 participants in each group, or a total of 260 participants.'),
+     question_numeric('How many total participants did you need for the paired-samples t-test?',
+                      answer(67, correct = T),
+                      message = 'You need 67 total participants.'),
+     question('What is the strength of the effect size used in the power analysis?',
+              answer('Weak', correct = T),
+              answer('Moderate'),
+              answer('Strong'),
+              message = '.35 would be considered a weak effect.'))
+```
+
+<div class="container">
+<details><summary><span style = "font-weight: bold; font-size: 16pt"> Click here for a hint </span></summary>
+
+You can perform power analyses directly in jamovi. Click the power module and select *T-test*.
+
+</details>
+</div>
+</br>
+
+<div class="container">
+<details><summary><span style = "font-weight: bold; font-size: 16pt"> Click here for the solution </span></summary>
+
+Select the power module in jamovi. 
+
+<span style = "font-weight: bold; font-size: 14pt"> Independent-Samples $t$-test </span>
+
+Check the tabs at the top and be sure you're on the *Independent Samples* tab. 
+Because you're calculating the target sample size, make sure the *Calculate* box is set to 'N'. Cohen's $d$ will be set to 0.35, and the relative size of groups is equal, so should be set to '1'. *Minimum desired power* is .80, and $\alpha$ is .05. If you're running a two-tailed test, *Tails* will be set as 'Two-tailed'.  
+
+
+```{r, echo = F, fig.align='center', out.width='50%'}
+knitr::include_graphics('https://mtruelovehill.github.io/PRM/Labs/images/ttests_indttests_powerParams.png')
+```
+
+If you've input all values correctly, you'll see the following output:
+
+```{r, echo = F, fig.align='center', out.width='50%'}
+knitr::include_graphics('https://mtruelovehill.github.io/PRM/Labs/images/ttests_indttests_powerOutput.png')
+```
+
+
+
+<span style = "font-weight: bold; font-size: 14pt"> Paired-Samples $t$-test </span>
+
+Navigate to the *Paired samples* tab and and follow the same process as above. Note that there is no need to enter the group size, as it is assumed groups will be equal since the same participants are included in each group. 
+
+If you've entered the values properly, you will receive the following output:
+
+```{r, echo = F, fig.align='center', out.width='50%'}
+knitr::include_graphics('https://mtruelovehill.github.io/PRM/Labs/images/ttests_pairedttests_powerOutput.png')
+```
+
+
+</details>
+</div>
+</br>
+
+
+## Descriptive Data
+
+Before running any analyses, you should first check your data. In many cases, some kind of cleaning or data wrangling will be necessary. For instance, are there any missing values? Do you have any unexpected values or extreme outliers? Do you need to create a variable from the existing data (e.g., a summary metric for a cognitive task)? These things should be dealt with before conducting the analyses.
+
+Additionally, you'll need to compute descriptive data. You'll do this for both your main variables of interest and your sample's demographic data, as this must be included in the Sample portion of your Methods section. 
+
+### Your Tasks
+
+<div class="nobullet">
++ [ ] $\ $ Open 'ttestLabData.sav' in jamovi
+
++ [ ] $\ $ Check whether all variables imported into jamovi as the correct measurement type
+
++ [ ] $\ $ Add a key to `infantGender` and `Transport` variables so it is clear what 0 and 1 represent.
+
++ [ ] $\ $ Check the descriptive statistics of your data
+
+</div>
+
+
+```{r cyrDD, echo = FALSE, eval = F}
+quiz(caption = 'Check Your Results',
+     question_numeric("How many female infants participated?",
+              answer(59, correct = T),
+              message = '59 female infants participated in the study.'),
+     question_numeric('What is the minimum amount of time infants spent vocalising? Please round your answer to 2 decimal places.',
+                      answer(8.08, correct = T),
+                      message = 'The minimum number of infant vocalisations is 8.08.'))
+```
+
+<br>
+
+<div class="container">
+<details><summary><span style = "font-weight: bold; font-size: 16pt"> Click here for a hint </span></summary>
+
+You can check the variables and add a key to `infantGender` and `Transport` under the *Variables* tab. To calculate descriptive statistics, navigate to *Analyses > Exploration > Descriptives*. You should check the mean, standard deviation, minimum, and maximum for continuous data and create frequency tables for categorical data.
+
+</details>
+</div>
+</br>
+
+<div class="container">
+<details><summary><span style = "font-weight: bold; font-size: 16pt"> Click here for the solution </span></summary>
+
+Navigate to the *Variables* tab, click through each of the variables, and check *Measure Type*. All variables will have imported as the proper measurement. To add labels to the `infantGender` and `Transport` variables, click each level in the corresponding 'Levels' box and replace the number with the proper label.
+
+```{r, echo=F, fig.align='center', out.width='50%'}
+knitr::include_graphics('https://mtruelovehill.github.io/PRM/Labs/images/ttests_addVariableLabel.png')
+```
+
+
+Next, produce frequency tables and descriptive statistics by navigating to *Analyses > Exploration > Descriptives*. Add the 2 categorical variables, `infantGender` and `Transport`, to the *Variables* box and check 'Frequency tables'. You can open the the *Statistics* tab and unclick all values there (except N and missing, which may provide helpful information if datasets are incomplete). If this is done this properly and you've correctly added variable labels, you'll see the following output:
+
+```{r, echo=F, fig.align='center', out.width='50%'}
+knitr::include_graphics('https://mtruelovehill.github.io/PRM/Labs/images/ttests_frequencies.png')
+```
+
+Be sure to click out of the box to make sure the frequency data are saved in your output before running the next step. To compute descriptive statistics on the continuous varaiables, navigate back to *Analyses > Exploration > Descriptives*. Add the remaining four variables to the *Variables* box. You can open the the *Statistics* tab and check which values are preselected, adding or removing options as necessary. Once this is done, you should see the following output: 
+
+```{r, echo=F, fig.align='center', out.width = '50%'}
+knitr::include_graphics('https://mtruelovehill.github.io/PRM/Labs/images/ttests_descriptives.png')
+```
+
+Have a look at the values. You particularly want to check whether the values seem reasonable, given your knowledge of the variables. For example, if the maximum infant age was 157 months (i.e. ~13 years), this would be unusual and would require further investigation.  
+
+
+</details>
+</div>
+</br>
+
+
+## Checking Assumptions
+Assumptions should always be checked before test results are evaluated. If assumptions are violated, it could indicate that the statistical results are inaccurate. 
+
+The assumptions of an independent-samples $t$ test are:
+
+(1) The dependent variable must be normally distributed within each group
+
+(2) Observations must be independent of each other
+
+(3) The two groups must exhibit approximately equal variance (homogeneity) in the dependent variable 
+
+
+The assumptions of a paired-samples $t$-test are:
+
+(1) The difference between the paired variables must be normally distributed.
+
+(2) Participants must be independent of each other
+
+(3) Values must be paired in some way
+
+### Your Tasks
+
+<div class="nobullet">
++ [ ] $\ $ Check whether the independent-samples data meet the appropriate assumptions for an independent-samples $t$-test
+
++ [ ] $\ $ Check whether the paired-samples data meet the appropriate assumptions for a paired-samples $t$-test
+
+</div>
+
+In this example, please assume that the study design was strong and there were no issues that could cause dependency between participants or observations.
+
+<br>
+
+```{r cyrAssumptions, echo = FALSE, eval = F}
+quiz(caption = 'Check Your Results',
+     question("At least one of the assumptions is violated.",
+              answer("True"),
+              answer("False", correct = T),
+              message = "The normality plots show no major issues in normality, independence can be assumed due to proper study design, and Welch's t-test should be used, so that issues with homogeneity of variance are not a concern."))
+```
+
+
+<div class="container">
+<details><summary><span style = "font-weight: bold; font-size: 16pt"> Click here for a hint </span></summary>
+To check normality, you can use histograms and Q-Q plots. You'll need to do this for each level of `Transport` separately. Navigate to *Analyses > Exploration > Descriptives* to do this. 
+
+To assess independence of observations/participants, you'll need to consider the design of the study. To account for potential homogeneity of variance, you should default to using Welch's $t$-test (see [Delacre et al., 2017](https://reference-global.com/download/article/10.5334/irsp.82.pdf)).
+
+Have a look at the [lecture slides](https://mtruelovehill.github.io/PRM/Lectures/ttests_lecture.html) if you're lost. [This article](https://link.springer.com/article/10.3758/s13428-023-02072-x) to provide helpful guidance on why we check assumptions, and why certain assumption checking methods are more strongly recommended than others.
+
+</details>
+</div>
+</br>
+
+
+<div class="container">
+<details><summary><span style = "font-weight: bold; font-size: 16pt"> Click here for the solution </span></summary>
+
+<br>
+
+<span style = "font-weight: bold; font-size: 14pt"> Independent-Samples $t$-tests </span>
+
+<span style = "font-weight: bold; font-size: 12pt"> Checking Normality </span>
+Normality can be assessed in multiple ways. Visual assessment is recommended and should be used on this course, as the statistical tests can be overly sensitive, particularly with larger sample sizes. 
+
+To check the histograms and Q-Q plots of the dependent variable separated by Group, click *Analyze > Descriptive Statistics > Explore* and add your dependent variable, `vocalisationTime`,  to the *Variables* box. Add your independent variable, `Transport`, to the *Split by* box. Open the 'Plots' drop-down and select the following options:
+
+```{r, echo = F, fig.align= 'center', out.width='75%'}
+knitr::include_graphics('https://mtruelovehill.github.io/PRM/Labs/images/ttests_normalityOptions.png')
+```
+
+You should get the following output:
+
+```{r, echo = F, fig.align= 'center', out.width='75%'}
+knitr::include_graphics('https://mtruelovehill.github.io/PRM/Labs/images/ttests_normalityPlots.png')
+```
+
+`vocalisationTime` appears to be generally normal within each `Transport` group. There is no evidence of a significant normality violation. Inspecting the Q-Q plots, you'll note that the points go very slightly off the line in the tails, but not in a concerning way. On the whole, these results indicate that the data have not violated the assumption of normality.
+
+<span style = "font-weight: bold; font-size: 12pt"> Independence </span>
+
+Assessing independence requires an understanding of the conditions under which the data were collected. You were instructed to assume the design of the study is solid, with no issues that would cause dependency, so you may consider this assumption met.
+
+<span style = "font-weight: bold; font-size: 12pt"> Homogeneity of Variance </span>
+
+To address potential heterogeneity, Welch's $t$-test should be used by default. This test accounts for heterogeity of variance, and can be run regardless of whether the assumption is violated. Instructions for how to do this can be found in the next section.
+
+
+<span style = "font-weight: bold; font-size: 14pt"> Paired-Samples $t$-tests </span>
+
+<span style = "font-weight: bold; font-size: 12pt"> Checking Normality </span>
+To check normality in differences scores, first compute a variable that reflects the difference between the paired scores by navigating to *Data > Compute*, naming the new variable, and adding the appropriate formula to the formula box:
+
+```{r, echo = F, fig.align= 'center', out.width='75%'}
+knitr::include_graphics('https://mtruelovehill.github.io/PRM/Labs/images/ttests_computeDifferenceScores.png')
+```
+
+Then, navigate to *Analyses > Exploration > Descriptives*. Add the new difference score variable to the *Variables* box, then go to the 'Plots' tab and select 'Histogram', 'Density' and 'QQ'. 
+
+You'll get the following output:
+
+```{r, echo = F, fig.align= 'center', out.width='75%'}
+knitr::include_graphics('https://mtruelovehill.github.io/PRM/Labs/images/ttests_pairedHistogram.png')
+```
+
+
+```{r, echo = F, fig.align= 'center', out.width='75%'}
+knitr::include_graphics('https://mtruelovehill.github.io/PRM/Labs/images/ttests_pairedQQ.png')
+```
+
+Look at the plots - do the difference scores appear to follow a normal distribution?
+
+
+Typically, if assumptions of a statistical are violated, you can't be confident that the results obtained from that test are accurate. There will be more information about possible options when assumptions are violated provided later in the semester. For the purpose of this lab, however, you can continue with the test as planned.
+
+
+</details>
+</div>
+</br>
+
+## Inferential Analysis
+
+An $t$-test produces a statistic that quantifies the degree of difference between two means. Recall that you're testing the following two hypotheses:
+
+
+**Objective One:**
+
+$$H_1: \mu_{infantInitiated-parentInitiated}\neq 0$$
+**Objective Two:**
+
+$$H_1: Vocalisation_{buggy} \neq Vocalisation_{backpack}$$
+
+
+### Your Tasks
+
+<div class="nobullet">
++ [ ] $\ $ Perform the appropriate $t$-test to address each hypothesis and interpret the results with $\alpha$ = .05.
+
++ [ ] $\ $ Compute the effect sizes and confidence intervals associated with your analyses
+
+</div>
+
+```{r cyrIndT, echo = FALSE, eval = F}
+quiz(caption = 'Check Your Results',
+     question_numeric("What is the t-statistic associated with vocalisation time? Please round your answer to two decimal places.",
+              answer(-3.79, correct = T),
+              answer(3.79, correct = T),
+              message = 'The t-statistic associated with this test is -3.79 (or 3.79, depending on which order you entered the levels of the independent variable.'),
+question("Given an alpha = .05, the difference in vocalisation time between buggy users and backpack users is significant .",
+              answer('True', correct = T),
+              answer('False'),
+              message = 'The p-value for this test is < .001. This means that if the null hypothesis were true, the likelihood that we would see this big of a difference in vocalisation time between buggy and backpack users is less than .1%. This provides strong evidence against the null hypothesis. Practically speaking, as our p-value is less than our alpha threshold is .05, we will reject the null hypothesis and claim that there is a significant difference in infant vocalisation between buggy and backpack users.'),
+question_numeric("What is the effect size associated with the paired-samples t-test? Please round your answer to two decimal places.",
+              answer(0.18, correct = T),
+              message = 'The effect size associated with this test is 0.18.'))
+```
+
+<div class="container">
+<details><summary><span style = "font-weight: bold; font-size: 16pt"> Click here for a hint </span></summary>
+
+For both objectives, you should navigate to *Analyses > t-tests*. 
+
+</details>
+</div>
+</br>
+
+<div class="container">
+<details><summary><span style = "font-weight: bold; font-size: 16pt"> Click here for the solution </span></summary>
+
+**Objective 1**
+Click *Analyses > t-tests > Paired-samples T-test*. Move your paired variables, `parentInitiated` and `infantInitiated` into the 'Paired Variables' box. Select the 'Effect size' and 'Descriptives' boxes. To get the confidence intervals, you should also select 'Mean difference' and tick 'Confidence interval'. You should see the following output:
+
+
+```{r, echo = F, fig.align= 'center', out.width='75%'}
+knitr::include_graphics('https://mtruelovehill.github.io/PRM/Labs/images/ttests_pairedOutput.png')
+```
+
+The results from the paired-samples t-test suggest that there was a significant difference in vocalisation time depending on whether the parent or child initiated the conversation, as the $p$-value of < .001 is less than the $\alpha$ threshold of .05. Specifically, the conversation was significantly longer when it was started by the parent than the infant. The confidence intervals for the variables further support this; the 95% CI associated with does not contain the null value of 0. The effect size suggests there is only a small effect. 
+
+**Objective 2**
+Click *Analyses > t-tests > Independent-samples T-test*. Move your dependent variable, `vocalisationTime`, into the Dependent Variables box and your independent variable, `Transport`, into the 'Grouping Variable' box. Uncheck 'Student's' under Test and instead select 'Welch's'. Select the 'Effect size' and 'Descriptives' boxes. To get the confidence intervals, you should also select 'Mean difference' and tick 'Confidence interval'.
+
+
+```{r, echo = F, fig.align= 'center', out.width='75%'}
+knitr::include_graphics('https://mtruelovehill.github.io/PRM/Labs/images/ttests_independentOutput.png')
+```
+
+The results from the t-test suggest that infant vocalisation was significantly different between buggy and backpack users, as the $p$-value of < .001 is less than the $\alpha$ threshold of .05. The confidence intervals for the variables further support this. The effect size suggests there is a moderate effect of transport modality on infant vocalisation in the current sample. 
+
+</details>
+</div>
+</br>
+
+## Bonus Material: Intepret & Report
+
+Now that you've completed the analyses, write a mini report describing your findings. In this report, please:
+
++ Give a brief description of your sample as you would in a methods section. 
+
++ Present your results as you would in a results section.
+
+<div class="container">
+<details><summary><span style = "font-weight: bold; font-size: 16pt"> Click here for a hint </span></summary>
+
+There are many ways you could write this up, but you should at least include the following information:
+
++ alpha level
++ number of participants (n)
++ participant demographics (mean age, age sd, and age range of sample; gender distribution of sample)
++ results from assumptions checks
++ descriptive data for each group (M and SD)
++ the type of test used (independent or paired-samples?)
++ independent and dependent variables tested
++ $t$-statistics
++ degrees of freedom
++ p-values
++ confidence intervals
++ effect sizes
+
+The proper style of reporting the results from a $t$-test looks like this:
+
+$t$(##) = #.##, $p$ = .###, 95% CI = [#.##, #.##], $d$ = #.##.
+
+Note that the numbers inside the curly brackets refer to the degrees of freedom. Please refer to the [lecture slides](https://mtruelovehill.github.io/PRM/Lectures/ttests_lecture.html) for a specific example.
+
+
+</details>
+</div>
+</br>
+
+
+## Bonus Material: Interpret a Results Section
+For the answers to these questions, please refer to [Mireault et al., 2018.](https://onlinelibrary.wiley.com/doi/epdf/10.1111/infa.12238?saml_referrer)
+
+```{r resultsSection, echo = FALSE, eval = F}
+quiz(caption = '',
+     question('Which group had more participants?',
+              answer('Parents who preferred strollers', correct = T),
+              answer('Parents who preferred backpacks'),
+              message = 'The stroller condition had two more participants (n = 16) than the backpack condition (n = 14)'),
+     question('True or false: there was a significant difference between those who preferred strollers and those who preferred backpacks users in regards to the number of strangers who approached the participants.',
+              answer("True", correct = T),
+              answer('False'),
+              message = 'Parents who prefer backpacks report significantly more engagement with strangers than those who prefer strollers. This information can be found in Table 1. The t-value associated with this comparison is -2.65, and one asterisk indicates that the p-value was ≤ .05'),
+     question('True or false: parents who preferred strollers touched their infants significantly more than those who preferred backpacks.',
+              answer('True'),
+              answer('False', correct = T),
+              message = "False - parents who preferred backpacks touched their infants more often than those who preferred strollers. This information is found in Table 1; the mean rating for parents who preferred strollers is 4.7, while the rating for those who preferred backpacks is 5.9. This difference is significant, as p ≤ .01."),
+     question_numeric("Next, consider the GoPro data. What was the mean conversation duration of parents who carried their babies in strollers?",
+              answer(52.37, correct = T),
+              message = 'Parents who carried their babies in strollers spoke, on average, 52.37 seconds.'),
+     question_numeric('What was the average number of infant-initiated conversations in backpack users?',
+              answer(2.98, correct = T),
+              message = 'Infants who were carried in backpacks initiated, on average, 2.98 conversations.'),
+     question('What was the strength of the effect of transportation modality on the frequency of infant vocalisation?',
+              answer('Weak', correct = T),
+              answer('Moderate'),
+              answer("Strong"),
+              message = "The effect size associated with the comparison between backpack and stroller users in regards to infant vocalisation frequency was -0.41, which corresponds to a weak effect."),
+     question_numeric('What was the t-statistic associated with the test of differences in visual scanning between infants in backpacks and those in strollers? Please round your answer to two decimal places.',
+                      answer(-7.15, correct = T),
+                      message = 'The t-statistic is -7.15'),
+     question('Which of the following statements are true? Please select all that apply.',
+              answer('Infants talked significantly longer when being carried in backpacks.'),
+              answer('The standard deviation associated with frequency of dyadic conversation in the stroller condition was 3.41', correct = T),
+              answer('The degrees of freedom for the independent-samples t-test is 40.'),
+              answer('There were no significant age effects.', correct = T),
+              answer('There was a moderate effect of transportation modality on visual scanning in infants.'),
+              random_answer_order = T,
+              message = 'The standard deviation associated with frequency of dyadic conversation in the stroller condition was 3.41. While infants spoke more often in backpacks (frequency measure), they did not speak significantly longer (duration measure). The degrees of freedom for the paired-samples t-test was 40, but for the independent-samples t-test it was 28. There were no significant age effects. The effect size associated with the impact of transportation modality on visual scanning is strong, rather than moderate.'))
+
+```
+
+
+## Test Your Understanding
+
+```{r tyo, echo = FALSE, eval = F}
+quiz(caption = '',
+     question('Which of the following hypotheses could be tested using a t-test? Please select all that apply.',
+              answer("This year's average rice crop produced significantly higher yields than last year's.", correct = T),
+              answer('Therapies A, B, and C significantly differ from each other in effectiveness.'),
+              answer('A 30-minute weightlifting routine burns more calories than a 30-minute cardio routine.', correct = T),
+              answer('There is an association between brain volume and processing speed.'),
+              random_answer_order = T,
+              message = 'The therapy research question is better suited to an ANOVA or a regression, as it is comparing 3 means. A t-test can only compare two at a time. The brain volume research question asks about an association between two continuous variables. A t-test requires a categorical independent variable. This question is better answered with a correlation or regression.'),
+     question('You have developed an intervention and want to test its effectiveness. You recruit a sample of participants and measure their symptom severity both before and after the intervention. You measure patient symptom severity on a continuous scale. You would like to compare the two symptom severity scores. Which of the following tests is most appropriate?',
+              answer('One-sample t-test'),
+              answer('Independent samples t-test'),
+              answer('Paired-samples t-test', correct = T),
+              message = "Because you have a pre- and post-intervention measurement from each participant, the two scores are considered to be paired. An individual's score on the post-test will not be independent of their scores on the pre-test. A paired-samples t-test will account for this lack of independence between the two groups of scores."),
+     question("Which of the following could be used to assess normality? Please select all that apply.",
+              answer('Histograms', correct = T),
+              answer('Q-Q Plots', correct = T),
+              answer('Shapiro-Wilk Test', correct = T),
+              answer('Skewness & Kurtosis values', correct = T),
+              message = 'All of the above could be used to assess normality. However, statistical tests (e.g., the Shapiro-Wilk test) are not recommended.'),
+     question('A researcher makes a nondirectional hypothesis and runs an independent t-test in SPSS. Under which column will they find the appropriate significance value?',
+              answer('One-sided p'),
+              answer('Two-sided p', correct = T),
+              answer('Either of these options will provide an appropriate significance value.'),
+              message = 'When evaluating a nondirectional hypothesis, you must run a two-tailed test, as you are testing for an extreme value in either direction.'),
+     question('A researcher runs an independent test in SPSS and gets the following 95% confidence interval of the difference: [-.28, .83]. Which of the following is true, assuming alpha = .05?',
+              answer('The results are significant.'),
+              answer('The results are not significant', correct = T),
+              answer("Significance can't be evaluated using this information"),
+              message = "The null hypothesis of an independent-samples t-test is that the difference between the means of each group is 0. If the confidence interval contains 0, it means that 0 is a plausible value for the true difference between groups. Therefore, you don't have enough evidence to reject the null hypothesis that the true difference between groups is 0."),
+     question_numeric('You are running a secondary analysis with 134 participants (85 in group 1; 49 in group 2). You make a nondirectional hypothesis and set alpha = .05. What is the maximum effect size you can detect with a power of 80%? Please round your answer to two decimal places.',
+                      answer(.51, correct = T),
+                      message = 'The maximum effect size you could detect in this instance is .51. In this example, you were working with an unbalanced sample, so you needed to run a power analysis that accounts for this. A power analysis that assumes equal group sizes would have given you a slightly different answer (.49). You would have also received an inaccurate result if you used the total sample size rather than sample per group (.34)'),
+     question_numeric('How many participants do you need per group to detect a strong effect (d = .8) with an independent-samples t-test, a nondirectional hypothesis, power = .8, and alpha = .001?',
+                      answer(57, correct = T),
+                      message = 'You will need 57 participants per group to detect this effect. You will have needed to round up, as you cannot have .09 participants.'),
+     question('You run a power analysis for a one-tailed (directional) test. Holding power, effect size, and alpha constant, how do the sample size requirements change compared to a two-tailed (nondirectional) test?',
+              answer('The sample size requirements increase for a one-tailed test'),
+              answer('The sample size requirements decrease for a one-tailed test', correct = T),
+              answer('The sample size requirements are identical for both one- and two-tailed tests'),
+              message='When using an alpha = .05, we consider values in the most extreme 5% of the distribution to be significant. When running a two-tailed test, this 5% is split in both directions, so the 2.5% highest AND 2.5% lowest values are considered significant. In a one-tailed test, only the extreme results in one direction are considered significant, so all 5% is grouped in a single area of the distribution. This naturally increases the power to detect an effect as the critical threshold in that direction is closer to the mean. Because of this, a smaller sample size in a one-tailed analysis can produce the same power level as a larger sample size in a two-tailed analysis.'))
+
+```
+

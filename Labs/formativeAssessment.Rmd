@@ -233,10 +233,10 @@ quiz(caption = '',
               message = "The F-statistic associated with this test is 0.22. Please be sure to include the leading 0, as the F-statistic can exceed 1."),
      question_numeric("You would report this result in the following format: F(___, ___) = 0.22, p = .879. Note the two blank spaces. What number goes in the first blank?",
               answer(3, correct = T),
-              message = 'The first blank reflects the model degrees of freedom. jamovi calls labels this "df1". In this example, it is 3.'),
+              message = 'The first blank reflects the model degrees of freedom. jamovi labels this "df1". In this example, it is 3.'),
      question_numeric("You would report this result in the following format: F(___, ___) = 0.22, p = .879. Note the two blank spaces. What number goes in the second blank?",
               answer(48, correct = T),
-              message = 'The second blank reflects the residual degrees of freedom. jamovi calls labels this "df2". In this example, it is 48.'))
+              message = 'The second blank reflects the residual degrees of freedom. jamovi labels this "df2". In this example, it is 48.'))
 ```
 
 <br>
